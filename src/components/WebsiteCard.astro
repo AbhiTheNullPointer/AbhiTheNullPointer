@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+  website: CollectionEntry<'websites'>;
+  /** h2 directly below the page title, h3 below a section title */
+  heading?: 'h2' | 'h3';
+}
+const { website, heading: Heading = 'h2' } = Astro.props;
+const { name, text, url, repo, image, imageAlt, label } = website.data;
+---
+
+<article class="card site">
+  {
+    image && (
+      <Image src={image} alt={imageAlt} widths={[400, 640, 960]} sizes="(min-width: 840px) 25rem, (min-width: 600px) 50vw, 100vw" />
+    )
+  }
+  <div class="body">
+    <p class="label">{label}</p>
+    <Heading class="card-title">{name}</Heading>
+    <p class="soft">{text}</p>
+    <p class="links">
+      <a class="text-link" href={url} aria-label={`Visit website: ${name}`}>Visit website <Icon name="external" size={18} /></a>
+      {repo && <a class="text-link" href={repo} aria-label={`Source code of ${name}`}>Source code <Icon name="code" size={18} /></a>}
+    </p>
+  </div>
+</article>
+
+<style>
+  .site {
+    overflow: hidden;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.5rem 1.5rem 0.75rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    margin-top: auto;
+  }
+</style>

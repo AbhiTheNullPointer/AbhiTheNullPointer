@@ -1,0 +1,99 @@
+---
+import { nav, site } from '../config/site';
+import { getListedApps } from '../lib/content';
+
+const apps = await getListedApps();
+const columns = [
+  { title: 'Explore', links: nav },
+  { title: 'Apps', links: apps.map((app) => ({ href: `/apps/${app.id}/`, label: app.data.name })) },
+  {
+    title: 'Connect',
+    links: [
+      { href: site.github, label: 'GitHub' },
+      { href: site.instagram, label: 'Instagram' },
+      ...(site.googlePlay ? [{ href: site.googlePlay, label: 'Google Play' }] : []),
+      { href: '/contact/', label: 'Contact' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/privacy-policy/', label: 'Website privacy policy' },
+      { href: '/apps/', label: 'App policies' },
+    ],
+  },
+];
+---
+
+<footer>
+  <div class="wrap">
+    <div class="columns">
+      {
+        columns.map(({ title, links }) => (
+          <nav aria-label={title}>
+            <p class="title">{title}</p>
+            <ul>
+              {links.map(({ href, label }) => (
+                <li>
+                  <a href={href}>{label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+    <p class="copyright">© {new Date().getFullYear()} {site.author}</p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding-block: 3rem 1.5rem;
+    background: var(--bg-alt);
+    border-top: 1px solid var(--border);
+  }
+
+  .columns {
+    display: grid;
+    gap: 2rem var(--gap);
+  }
+
+  .title {
+    font-weight: 600;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 3rem;
+    min-height: 3rem;
+    color: var(--text-soft);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .copyright {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-soft);
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 600px) {
+    .columns {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 840px) {
+    .columns {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>

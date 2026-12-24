@@ -1,0 +1,40 @@
+---
+// A page that starts with a title and one sentence
+import type { ComponentProps } from 'astro/types';
+import Base from './Base.astro';
+
+type Props = ComponentProps<typeof Base> & { title: string; intro?: string };
+const { intro, ...base } = Astro.props;
+---
+
+<Base {...base}>
+  <div class="band">
+    <div class="wrap head">
+      <h1 class="page-title">{base.title}</h1>
+      {intro && <p class="intro soft">{intro}</p>}
+    </div>
+  </div>
+  <slot />
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    gap: 1rem;
+    padding-block: 2.5rem;
+  }
+
+  .band + :global(.section) {
+    padding-top: 2.5rem;
+  }
+
+  @media (min-width: 840px) {
+    .head {
+      padding-block: 4rem;
+    }
+
+    .band + :global(.section) {
+      padding-top: 3.5rem;
+    }
+  }
+</style>

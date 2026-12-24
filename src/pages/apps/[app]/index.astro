@@ -1,0 +1,391 @@
+---
+import AppIcon from '../../../components/AppIcon.astro';
+import AppPhone from '../../../components/AppPhone.astro';
+import Button from '../../../components/Button.astro';
+import Icon from '../../../components/Icon.astro';
+import QuickLink from '../../../components/QuickLink.astro';
+import Base from '../../../layouts/Base.astro';
+import { getAllApps, playLink, sourceText, statusText, type App } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getAllApps()).map((app) => ({ params: { app: app.id }, props: { app } }));
+}
+const { app } = Astro.props as { app: App };
+const { data } = app;
+
+const play = playLink(app);
+
+const languageNames = { en: 'English', hi: 'Hindi' };
+const facts = [
+  ['Version', data.version],
+  ['Needs', `Android ${data.minAndroid} or newer`],
+  ['Price', data.price],
+  ['Languages', data.languages.map((language) => languageNames[language]).join(', ')],
+  ['Source', sourceText[data.source]],
+];
+
+// Steps may contain **bold** words
+const bold = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+---
+
+<Base title={data.name} description={data.summary} preview={data.preview?.src}>
+  <div class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <AppIcon app={app} size={88} />
+        <h1 class="hero-title">{data.name}</h1>
+        <p class="tagline">{data.tagline}</p>
+        <p class="intro">{data.summary}</p>
+        <div class="actions">
+          {play && <Button href={play} icon="download">Download from Google Play</Button>}
+          {data.apk && <Button href={data.apk} kind={play ? 'outlined' : 'filled'} icon="download">Download APK</Button>}
+          {data.status !== 'released' && <p class="status">{statusText[data.status]}</p>}
+          {data.website && <Button href={data.website} kind="outlined" icon="external">App website</Button>}
+          {data.repo && <Button href={data.repo} kind="outlined" icon="external">Source code</Button>}
+        </div>
+      </div>
+      {
+        data.screenshots.length > 0 && (
+          <div class:list={['hero-phone', data.screenshots.length > 1 && 'hero-phone--pair']}>
+            {data.screenshots.length > 1 && <div class="hero-phone--back"><AppPhone app={app} index={1} /></div>}
+            <AppPhone app={app} eager />
+          </div>
+        )
+      }
+    </div>
+  </div>
+
+  <section class="section facts">
+    <div class="wrap">
+      <h2 class="visually-hidden">Facts</h2>
+      <dl>
+        {facts.map(([name, value]) => <div><dt class="label">{name}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  {
+    data.devices.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <h2 class="section-title">From your phone to any device</h2>
+          <p class="intro soft">The app runs on your Android phone. Every other device only needs a browser, so there is nothing to install on it. Files can go both ways.</p>
+          <div class="share">
+            <div class="source">
+              <AppIcon app={app} size={72} />
+              <p><strong>Your Android phone</strong><br /><span class="soft">with the app</span></p>
+            </div>
+            <div class="way"><Icon name="both" size={28} /><span>Same Wi-Fi<br />or hotspot</span></div>
+            <ul class="devices">
+              {data.devices.map(({ icon, name }) => <li><Icon name={icon} size={32} />{name}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    data.screenshots.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <h2 class="section-title">Screenshots</h2>
+          <ul class="shots" tabindex="0" aria-label="Screenshots">
+            {data.screenshots.map(({ title }, index) => (
+              <li>
+                <AppPhone app={app} index={index} tilt="soft" />
+                <p>{title}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section-title">Features</h2>
+      <ul class="grid grid--3">
+        {
+          data.features.map(({ icon, title, text }) => (
+            <li class="card feature">
+              <span class="badge"><Icon name={icon} /></span>
+              <h3>{title}</h3>
+              <p class="soft">{text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section-title">How it works</h2>
+      <ol class="steps">
+        {data.steps.map((step, index) => <li><span class="number" aria-hidden="true">{index + 1}</span><p set:html={bold(step)} /></li>)}
+      </ol>
+    </div>
+  </section>
+
+  {
+    data.notes.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <h2 class="section-title">Good to know</h2>
+          <ul class="notes">{data.notes.map(({ icon, text }) => <li class="card"><Icon name={icon} /><p>{text}</p></li>)}</ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section-title">Legal</h2>
+      <div class="legal">
+        <QuickLink href={`/apps/${app.id}/privacy-policy/`} icon="shield">Privacy policy</QuickLink>
+        <QuickLink href={`/apps/${app.id}/terms/`} icon="document">Terms and conditions</QuickLink>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tagline {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 500;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    background: color-mix(in srgb, var(--card) 55%, transparent);
+    border-radius: 0.75rem;
+    font-weight: 600;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .facts {
+    padding-block: 2rem;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1.5rem var(--gap);
+  }
+
+  dd {
+    margin-top: 0.25rem;
+    font-weight: 500;
+  }
+
+  .share {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: var(--band);
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+  }
+
+  .source {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .source strong {
+    font-weight: 600;
+  }
+
+  .way {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  .devices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .devices li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 7rem;
+    padding: 1rem 0.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .devices :global(svg) {
+    color: var(--accent);
+  }
+
+  @media (min-width: 600px) {
+    .devices {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 840px) {
+    .share {
+      grid-template-columns: minmax(11rem, 1fr) auto minmax(0, 3fr);
+      gap: 2.5rem;
+      padding: 2.5rem;
+    }
+
+    .way {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+
+  .shots {
+    display: flex;
+    gap: 2.5rem;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--side));
+    padding: 1rem var(--side) 1.5rem;
+    scroll-padding-inline: var(--side);
+    scroll-snap-type: x proximity;
+  }
+
+  .shots li {
+    flex: 0 0 13rem;
+    scroll-snap-align: start;
+  }
+
+  .shots p {
+    margin-top: 2.5rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  @media (min-width: 1100px) {
+    .shots {
+      justify-content: space-between;
+      padding-inline: calc(var(--side) + 1rem);
+    }
+
+    .shots li {
+      flex: 0 1 15rem;
+    }
+  }
+
+  .feature {
+    gap: 0.5rem;
+    padding: 1.5rem;
+  }
+
+  .feature h3 {
+    margin-top: 0.5rem;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 500;
+  }
+
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    background: var(--tint);
+    border-radius: 1rem;
+    color: var(--accent);
+  }
+
+  .steps {
+    display: grid;
+    gap: 1.5rem var(--gap);
+  }
+
+  .steps li {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .steps :global(strong) {
+    font-weight: 600;
+  }
+
+  .number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .steps p {
+    padding-top: 0.5rem;
+  }
+
+  .notes,
+  .legal {
+    display: grid;
+    gap: 1rem var(--gap);
+  }
+
+  .notes li {
+    flex-direction: row;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .notes :global(svg) {
+    color: var(--accent);
+  }
+
+  @media (min-width: 600px) {
+    .steps,
+    .notes,
+    .legal {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .steps li {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+</style>

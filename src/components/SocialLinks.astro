@@ -1,0 +1,25 @@
+---
+import { site } from '../config/site';
+import QuickLink from './QuickLink.astro';
+---
+
+<div class="links">
+  <QuickLink href={site.github} icon="github">GitHub</QuickLink>
+  <QuickLink href={site.instagram} icon="instagram">Instagram</QuickLink>
+  {site.googlePlay && <QuickLink href={site.googlePlay} icon="play">Google Play</QuickLink>}
+  {site.email && <QuickLink href={`mailto:${site.email}`} icon="mail">{site.email}</QuickLink>}
+</div>
+
+<style>
+  .links {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 840px) {
+    .links {
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: var(--gap);
+    }
+  }
+</style>

@@ -1,0 +1,31 @@
+# Installed packages and build results: made again by "npm install" and "npm run build"
+node_modules/
+dist/
+.astro/
+
+# Passwords, tokens and signing keys: never upload these
+.env
+.env.*
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Computer and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Claude Code skills and settings stay on this computer
+.claude/
+
+# Planning notes, kept on this computer only
+/docs/

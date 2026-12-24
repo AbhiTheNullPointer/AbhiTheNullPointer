@@ -1,0 +1,143 @@
+---
+// A phone in 3D, drawn with CSS only. The screenshot goes into the slot (9 : 20).
+// All sizes follow the width of the frame (cqw), so it looks the same large and small.
+interface Props {
+  /** strong for a hero, soft for a row of phones */
+  tilt?: 'strong' | 'soft';
+}
+const { tilt = 'strong' } = Astro.props;
+const depth = 14;
+---
+
+<div class:list={['device', tilt]}>
+  <div class="phone">
+    <i class="shadow"></i>
+    {Array.from({ length: depth }, (_, i) => <i class:list={['edge', i > 3 && i < 10 && 'keys']} style={`--z:${depth - i}`} />)}
+    <div class="front">
+      <div class="screen"><slot /></div>
+      <i class="camera"></i>
+      <i class="glare"></i>
+    </div>
+  </div>
+</div>
+
+<style>
+  .device {
+    --turn: -24deg;
+    --lean: 9deg;
+    --roll: 3deg;
+    container-type: inline-size;
+    width: 100%;
+    perspective: 75rem;
+  }
+
+  .soft {
+    --turn: -16deg;
+    --lean: 4deg;
+    --roll: 0deg;
+  }
+
+  .phone {
+    position: relative;
+    transform: rotateX(var(--lean)) rotateY(var(--turn)) rotateZ(var(--roll));
+    transform-style: preserve-3d;
+    transition: transform 400ms ease-out;
+  }
+
+  .shadow,
+  .edge,
+  .camera,
+  .glare {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .shadow {
+    inset: 6cqw -4cqw -6cqw 6cqw;
+    background: rgb(12 16 48 / 45%);
+    border-radius: 16cqw;
+    filter: blur(8cqw);
+    transform: translateZ(-16cqw);
+  }
+
+  /* The metal side: thin slices behind each other, lighter at both rims */
+  .edge {
+    inset: 0;
+    background: #5d6275;
+    border-radius: 14cqw;
+    transform: translateZ(calc(var(--z) * -0.6cqw));
+  }
+
+  .edge:nth-of-type(-n + 3),
+  .edge:nth-of-type(n + 13) {
+    background: #b4bacd;
+  }
+
+  /* Volume and power */
+  .keys::before,
+  .keys::after {
+    content: '';
+    position: absolute;
+    right: -1cqw;
+    width: 3cqw;
+    background: #858b9f;
+    border-radius: 0.8cqw;
+  }
+
+  .keys::before {
+    top: 24%;
+    height: 15%;
+  }
+
+  .keys::after {
+    top: 43%;
+    height: 8.5%;
+  }
+
+  .front {
+    position: relative;
+    padding: 2.6cqw;
+    background: #08090c;
+    border-radius: 14cqw;
+    box-shadow:
+      inset 0 0 0 0.7cqw #a3a9bd,
+      inset 0 0 0 1.1cqw #2a2d37;
+  }
+
+  .screen {
+    overflow: hidden;
+    aspect-ratio: 9 / 20;
+    background: #111;
+    border-radius: 11.4cqw;
+  }
+
+  .screen > :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .camera {
+    top: 4.7cqw;
+    left: 50%;
+    width: 3.4cqw;
+    height: 3.4cqw;
+    background: radial-gradient(circle at 40% 35%, #34406e 0 18%, #06070a 45%);
+    border-radius: 50%;
+    translate: -50%;
+  }
+
+  .glare {
+    inset: 2.6cqw;
+    background: linear-gradient(118deg, rgb(255 255 255 / 13%) 0%, rgb(255 255 255 / 4%) 28%, transparent 28.5%);
+    border-radius: 11.4cqw;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .device:hover {
+      --turn: -10deg;
+      --lean: 3deg;
+      --roll: 0deg;
+    }
+  }
+</style>

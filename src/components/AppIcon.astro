@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import type { App } from '../lib/content';
+
+interface Props {
+  app: App;
+  size?: number;
+}
+const { app, size = 64 } = Astro.props;
+---
+
+<Image class="app-icon" src={app.data.icon} alt="" width={size} height={size} densities={[1, 2, 3]} loading="eager" />
+
+<style is:global>
+  .app-icon {
+    flex: none;
+    border-radius: 22%;
+  }
+</style>

@@ -1,0 +1,11 @@
+---
+import Legal from '../../../layouts/Legal.astro';
+import { getAllApps, getAppLegal, type App } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getAllApps()).map((app) => ({ params: { app: app.id }, props: { app } }));
+}
+const { app } = Astro.props as { app: App };
+---
+
+<Legal app={app} doc="terms" texts={await getAppLegal(app.id, 'terms')} />

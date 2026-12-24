@@ -1,0 +1,17 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  href: string;
+  kind?: 'filled' | 'outlined';
+  icon?: IconName;
+  /** For screen readers, when the text alone does not say which app is meant */
+  label?: string;
+}
+const { href, kind = 'filled', icon, label } = Astro.props;
+---
+
+<a class:list={['btn', `btn--${kind}`]} href={href} aria-label={label}>
+  <slot />
+  {icon && <Icon name={icon} size={20} />}
+</a>

@@ -1,0 +1,21 @@
+---
+import Button from '../components/Button.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Page not found" intro="This address does not exist, or the page has moved." noindex>
+  <section class="section">
+    <div class="wrap actions">
+      <Button href="/">Go to Home</Button>
+      <Button href="/apps/" kind="outlined" icon="arrow">See my apps</Button>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .actions {
+    justify-content: flex-start;
+    margin-top: 0;
+    margin-inline: auto;
+  }
+</style>

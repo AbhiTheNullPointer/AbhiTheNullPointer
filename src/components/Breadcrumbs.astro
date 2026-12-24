@@ -1,0 +1,52 @@
+---
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="Path">
+  <ol>
+    {items.map(({ label, href }) => <li>{href ? <a href={href}>{label}</a> : <span aria-current="page">{label}</span>}</li>)}
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 0.875rem;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    color: var(--text-soft);
+  }
+
+  li:has(a) + li:has(a)::before {
+    margin-right: 0;
+  }
+
+  li + li::before {
+    content: '›' / '';
+    margin-right: 0.5rem;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding-inline: 0.5rem;
+    text-decoration: none;
+  }
+
+  li:first-child {
+    margin-left: -0.5rem;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+</style>

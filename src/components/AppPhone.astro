@@ -1,0 +1,31 @@
+---
+// One screenshot of an app inside the phone frame. Shows nothing if the app has no such screenshot.
+import { Image } from 'astro:assets';
+import type { ComponentProps } from 'astro/types';
+import type { App } from '../lib/content';
+import PhoneFrame from './PhoneFrame.astro';
+
+interface Props {
+  app: App;
+  index?: number;
+  eager?: boolean;
+  tilt?: ComponentProps<typeof PhoneFrame>['tilt'];
+}
+const { app, index = 0, eager = false, tilt } = Astro.props;
+const shot = app.data.screenshots[index];
+---
+
+{
+  shot && (
+    <PhoneFrame tilt={tilt}>
+      <Image
+        src={shot.src}
+        alt={shot.alt}
+        widths={[240, 360, 480, 720]}
+        sizes="16rem"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+    </PhoneFrame>
+  )
+}

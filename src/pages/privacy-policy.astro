@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content';
+import Legal from '../layouts/Legal.astro';
+
+// The policy of this website. The policy of an app is at /apps/<app>/privacy-policy/.
+const texts = await getCollection('siteLegal', ({ id }) => id.startsWith('privacy-policy.'));
+---
+
+<Legal doc="privacy-policy" texts={texts} />

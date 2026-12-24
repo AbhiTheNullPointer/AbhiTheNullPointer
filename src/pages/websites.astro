@@ -1,0 +1,13 @@
+---
+import WebsiteCard from '../components/WebsiteCard.astro';
+import Page from '../layouts/Page.astro';
+import { getWebsites } from '../lib/content';
+
+const websites = await getWebsites();
+---
+
+<Page title="Websites" intro="Websites I made. The code of each one is public." description="Websites made by Abhinandan Kumar, with links to their code.">
+  <section class="section">
+    <div class="wrap grid grid--3">{websites.map((website) => <WebsiteCard website={website} />)}</div>
+  </section>
+</Page>

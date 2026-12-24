@@ -1,0 +1,17 @@
+---
+import AppCard from '../../components/AppCard.astro';
+import Page from '../../layouts/Page.astro';
+import { getListedApps } from '../../lib/content';
+
+const apps = await getListedApps();
+---
+
+<Page
+  title="Apps"
+  intro="Android apps I made, each with its own privacy policy and terms."
+  description="Android apps made by Abhinandan Kumar, with the privacy policy and terms of each app."
+>
+  <section class="section">
+    <div class="wrap grid grid--3">{apps.map((app) => <AppCard app={app} />)}</div>
+  </section>
+</Page>

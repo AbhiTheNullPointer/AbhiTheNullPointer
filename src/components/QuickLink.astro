@@ -1,0 +1,46 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  href: string;
+  icon: IconName;
+}
+const { href, icon } = Astro.props;
+const away = /^https?:/.test(href);
+---
+
+<a class="pill" href={href}>
+  <Icon name={icon} />
+  <span><slot /></span>
+  <Icon name={away ? 'external' : 'arrow'} size={20} />
+</a>
+
+<style>
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 150ms ease-out;
+  }
+
+  .pill:focus-visible {
+    border-radius: 2rem;
+  }
+
+  .pill:hover {
+    border-color: var(--accent);
+  }
+
+  span {
+    flex: 1;
+    min-width: 0;
+  }
+</style>

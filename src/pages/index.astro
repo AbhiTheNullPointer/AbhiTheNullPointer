@@ -1,0 +1,178 @@
+---
+import { Image } from 'astro:assets';
+import AppCard from '../components/AppCard.astro';
+import AppPhone from '../components/AppPhone.astro';
+import Avatar from '../components/Avatar.astro';
+import Button from '../components/Button.astro';
+import Chip from '../components/Chip.astro';
+import FeatureCard from '../components/FeatureCard.astro';
+import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import WebsiteCard from '../components/WebsiteCard.astro';
+import { about, site, work } from '../config/site';
+import Base from '../layouts/Base.astro';
+import { getListedApps, getProjects, getWebsites } from '../lib/content';
+
+const [apps, websites, projects] = await Promise.all([getListedApps(), getWebsites(), getProjects()]);
+const featuredApps = apps.filter((app) => app.data.featured);
+const featuredWebsites = websites.filter((website) => website.data.featured);
+---
+
+<Base>
+  <div class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <p class="label role">{site.role}</p>
+        <h1 class="hero-title">Hi, I'm Abhinandan.</h1>
+        <p class="intro">I build Android apps and websites, some open source and some closed source.</p>
+        <div class="actions">
+          <Button href="/apps/">See my apps</Button>
+          <Button href={site.github} kind="outlined" icon="external">GitHub</Button>
+        </div>
+      </div>
+      {apps[0] && <div class="hero-phone"><AppPhone app={apps[0]} eager /></div>}
+    </div>
+  </div>
+
+  <div class="wrap quick"><SocialLinks /></div>
+
+  {
+    featuredApps.length + featuredWebsites.length > 0 && (
+      <section class="section featured">
+        <div class="wrap">
+          <h2 class="section-title">Featured</h2>
+          <div class="grid">
+            {featuredApps.map((app) => (
+              <FeatureCard label="Android app" title={app.data.name} text={app.data.summary} href={`/apps/${app.id}/`} action="See the app">
+                <div class="phone-crop"><AppPhone app={app} /></div>
+              </FeatureCard>
+            ))}
+            {featuredWebsites.map(({ data }) => (
+              <FeatureCard label="Website" title={data.name} text={data.text} href={data.url} action="Visit website">
+                {data.image && <Image class="site-crop" src={data.image} alt={data.imageAlt} widths={[640, 960, 1280]} sizes="42rem" />}
+              </FeatureCard>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    apps.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 class="section-title">Apps</h2>
+            <a class="text-link" href="/apps/">All apps <Icon name="arrow" size={20} /></a>
+          </div>
+          <div class="grid grid--3">{apps.map((app) => <AppCard app={app} heading="h3" />)}</div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    websites.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 class="section-title">Websites</h2>
+            <a class="text-link" href="/websites/">All websites <Icon name="arrow" size={20} /></a>
+          </div>
+          <div class="grid grid--3">{websites.map((website) => <WebsiteCard website={website} heading="h3" />)}</div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    projects.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 class="section-title">Projects</h2>
+            <a class="text-link" href="/projects/">All projects <Icon name="arrow" size={20} /></a>
+          </div>
+          <div class="grid grid--3">{projects.map((project) => <ProjectCard project={project} heading="h3" />)}</div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="wrap about">
+      <Avatar />
+      <div>
+        <p class="label role">{site.role}</p>
+        <h2 class="section-title">About me</h2>
+        <p>{about.lead}</p>
+        <ul class="chips">{work.flatMap(({ skills }) => skills).map((skill) => <Chip>{skill}</Chip>)}</ul>
+        <a class="text-link" href="/about/">More about me <Icon name="arrow" size={20} /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .quick {
+    padding-top: 1.5rem;
+  }
+
+  .featured {
+    padding-top: 3rem;
+  }
+
+  .phone-crop {
+    width: 13rem;
+    margin: 1.5rem auto 0;
+  }
+
+  :global(.site-crop) {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    width: 42rem;
+    max-width: none;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
+
+  .about {
+    display: grid;
+    justify-items: start;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .role {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .hero .role {
+    color: var(--text);
+  }
+
+  .about .role {
+    margin: 0 0 0.25rem;
+    color: var(--accent);
+  }
+
+  .about p:not(.role) {
+    max-width: 45rem;
+    margin-block: 0.75rem 1.25rem;
+  }
+
+  .about .chips {
+    margin-bottom: 0.75rem;
+  }
+
+  @media (min-width: 600px) {
+    .about {
+      grid-template-columns: auto 1fr;
+      gap: 2.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+import ProjectCard from '../components/ProjectCard.astro';
+import Page from '../layouts/Page.astro';
+import { getProjects } from '../lib/content';
+
+const projects = await getProjects();
+---
+
+<Page title="Projects" intro="Open source libraries and tools for developers." description="Open source libraries and tools made by Abhinandan Kumar.">
+  <section class="section">
+    <div class="wrap grid grid--3">{projects.map((project) => <ProjectCard project={project} />)}</div>
+  </section>
+</Page>

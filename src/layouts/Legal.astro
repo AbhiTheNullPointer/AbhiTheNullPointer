@@ -1,0 +1,393 @@
+---
+import { render } from 'astro:content';
+import AppIcon from '../components/AppIcon.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site } from '../config/site';
+import type { App, LegalDoc, LegalText } from '../lib/content';
+import Base from './Base.astro';
+
+interface Props {
+  /** The same text in each language, English first */
+  texts: LegalText[];
+  doc: LegalDoc;
+  app?: App;
+}
+const { texts, doc, app } = Astro.props;
+
+const languages = {
+  en: { id: 'english', name: 'English', updated: 'Last updated', contents: 'On this page', locale: 'en-GB' },
+  hi: { id: 'hindi', name: 'हिन्दी', updated: 'अंतिम अपडेट', contents: 'इस पेज पर', locale: 'hi-IN-u-nu-latn' },
+};
+
+const versions = await Promise.all(
+  texts.map(async (text) => {
+    const language = languages[text.data.lang];
+    const { updated } = text.data;
+    if (!updated) console.warn(`No "updated" date in ${text.filePath}: the page shows no date.`);
+
+    // One block per heading. The words are not touched, only wrapped.
+    const html = text.rendered?.html ?? '';
+    const blocks = html.split(/(?=<h2)/).filter((block) => block.trim());
+    return {
+      ...language,
+      lang: text.data.lang,
+      title: text.data.title,
+      iso: updated?.toISOString().slice(0, 10),
+      date: updated?.toLocaleDateString(language.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+      headings: (await render(text)).headings.filter((heading) => heading.depth === 2),
+      blocks,
+    };
+  }),
+);
+
+const [main] = versions;
+const owner = app?.data.name ?? 'abhithenullpointer.com';
+const path = app
+  ? [{ label: 'Apps', href: '/apps/' }, { label: app.data.name, href: `/apps/${app.id}/` }, { label: main.title }]
+  : [{ label: 'Home', href: '/' }, { label: main.title }];
+const tabs = {
+  en: { 'privacy-policy': 'Privacy Policy', terms: 'Terms and Conditions' },
+  hi: { 'privacy-policy': 'गोपनीयता नीति', terms: 'नियम और शर्तें' },
+};
+---
+
+<Base title={`${main.title} · ${owner}`} description={`${main.title} of ${owner}, made by ${site.author}.`} preview={app?.data.preview?.src}>
+  <div class="legal">
+  <div class="band">
+    <div class="wrap">
+      <Breadcrumbs items={path} />
+      <div class="head">
+        {app && <AppIcon app={app} size={72} />}
+        <div>
+          <h1 class="page-title">{versions.map(({ lang, title }) => <span class={`only-${lang}`} lang={lang}>{title}</span>)}</h1>
+          <p class="owner"><strong>{owner}</strong> <span class="soft">by {site.author} ({site.name})</span></p>
+        </div>
+      </div>
+      {
+        app && versions.map(({ lang, id }) => (
+          <div class={`bar only-${lang}`}>
+            <nav class="tabs" aria-label="Legal documents" lang={lang}>
+              {Object.entries(tabs[lang]).map(([name, label]) => (
+                <a href={`/apps/${app.id}/${name}/${lang === 'en' ? '' : `#${id}`}`} aria-current={name === doc ? 'page' : undefined}>{label}</a>
+              ))}
+            </nav>
+            {versions.length > 1 && (
+              <nav class="languages" aria-label="Language">
+                {versions.map((other) => (
+                  <a href={`#${other.id}`} lang={other.lang} aria-current={other.lang === lang ? 'true' : undefined}>{other.name}</a>
+                ))}
+              </nav>
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    versions.map(({ blocks, headings, ...version }, index) => (
+      <section class="version" id={version.id} lang={version.lang}>
+        <div class="wrap layout">
+          <nav class="contents" aria-label={version.contents}>
+            <p class="label">{version.contents}</p>
+            <ul>{headings.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ul>
+          </nav>
+          <div class="text">
+            {index > 0 && <h2 class="section-title both">{version.title}</h2>}
+            {version.date && <p class="date soft">{version.updated}: <time datetime={version.iso}>{version.date}</time></p>}
+            {blocks.map((block, number) => (
+              <div
+                class:list={['block', number === 0 && doc === 'privacy-policy' && block.startsWith('<h2') && 'summary']}
+                set:html={block}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+  </div>
+</Base>
+
+<style>
+  .head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding-block: 1rem 1.5rem;
+  }
+
+  .owner {
+    margin-top: 0.5rem;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  /* Privacy policy | Terms, and the languages */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 1.5rem;
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.5rem;
+    margin-bottom: -1px;
+    border-bottom: 3px solid transparent;
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .tabs a:hover {
+    border-color: var(--border);
+  }
+
+  .tabs a[aria-current] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .languages {
+    display: flex;
+    gap: 0.5rem;
+    padding-block: 1rem;
+  }
+
+  .languages a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    color: var(--text);
+    font-weight: 500;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  .languages a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .languages a[aria-current] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  .languages a:focus-visible {
+    border-radius: 1.5rem;
+  }
+
+  /* The text */
+  .version {
+    padding-block: 2rem var(--section);
+  }
+
+  .version + .version {
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .text {
+    min-width: 0;
+    max-width: 45rem;
+  }
+
+  .text > .section-title {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .date {
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+  }
+
+  .contents {
+    display: none;
+  }
+
+  .block {
+    padding-block: 1.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .block + .block {
+    border-top: 1px solid var(--border);
+  }
+
+  .block:first-of-type {
+    padding-top: 0;
+  }
+
+  .block:last-child {
+    padding-bottom: 0;
+  }
+
+  .text .summary {
+    margin-bottom: 0.75rem;
+    padding: 1.5rem;
+    background: var(--tint);
+    border-radius: 1.5rem;
+  }
+
+  .summary + .block {
+    border-top: 0;
+  }
+
+  .block :global(:is(h2, h3)) {
+    margin-bottom: 0.5rem;
+    font-size: 1.375rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+
+  .block :global(p + p) {
+    margin-top: 1rem;
+  }
+
+  .block :global(a) {
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 600px) {
+    .head {
+      flex-direction: row;
+      align-items: center;
+      gap: 1.5rem;
+      padding-block: 1.5rem 2rem;
+    }
+
+    .tabs {
+      gap: 2rem;
+      width: auto;
+      border-bottom: 0;
+    }
+
+    .languages {
+      padding-block: 0.25rem;
+    }
+
+    .text .summary {
+      padding: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .legal .version {
+      padding-top: 3.5rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 16rem minmax(0, 45rem);
+      align-items: start;
+      gap: 5rem;
+    }
+
+    .contents {
+      position: sticky;
+      top: calc(var(--header) + 1.5rem);
+      display: block;
+      max-height: calc(100dvh - var(--header) - 3rem);
+      overflow-y: auto;
+    }
+
+    .contents .label {
+      padding: 0 0 0.5rem 1rem;
+    }
+
+    .contents ul {
+      border-left: 1px solid var(--border);
+    }
+
+    .contents a {
+      display: flex;
+      align-items: center;
+      min-height: 3rem;
+      margin-left: -1px;
+      padding: 0.25rem 1rem;
+      border-left: 2px solid transparent;
+      color: var(--text-soft);
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      text-decoration: none;
+    }
+
+    .contents a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .contents a:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  /* One language at a time, without a script. Hindi is shown while the address points at
+     #hindi or at a heading inside it; otherwise English. A browser that does not know :has()
+     shows both texts below each other, so nothing is ever out of reach. */
+  .version {
+    scroll-margin-top: 100rem;
+  }
+
+  .only-hi {
+    display: none;
+  }
+
+  @supports selector(:has(*)) {
+    .both,
+    #hindi,
+    .legal:has(#hindi:target, #hindi :target) :is(#english, .only-en) {
+      display: none;
+    }
+
+    .version + .version {
+      padding-top: 2rem;
+      border-top: 0;
+    }
+
+    .legal:has(#hindi:target, #hindi :target) #hindi {
+      display: block;
+    }
+
+    .legal:has(#hindi:target, #hindi :target) span.only-hi {
+      display: inline;
+    }
+
+    .legal:has(#hindi:target, #hindi :target) .bar.only-hi {
+      display: flex;
+    }
+  }
+
+  @media print {
+    .contents,
+    .bar {
+      display: none;
+    }
+
+    .block {
+      break-inside: avoid;
+    }
+  }
+</style>

@@ -1,0 +1,225 @@
+---
+import Avatar from '../components/Avatar.astro';
+import Button from '../components/Button.astro';
+import Chip from '../components/Chip.astro';
+import Icon from '../components/Icon.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { about, nullPointer, site, work } from '../config/site';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="About me" description={`${site.author} is a full stack developer who builds Android apps, websites and the backends behind them.`}>
+  <div class="band">
+    <div class="wrap profile">
+      <Avatar eager />
+      <div class="who">
+        <p class="label role">{site.role}</p>
+        <h1 class="page-title">{site.author}</h1>
+        <p class="intro">{about.lead}</p>
+        <div class="actions">
+          <Button href="/apps/">See my apps</Button>
+          <Button href={site.github} kind="outlined" icon="external">GitHub</Button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section-title">How I work</h2>
+      <div class="text how">{about.text.map((paragraph) => <p>{paragraph}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section-title">What I do</h2>
+      <ul class="grid work">
+        {
+          work.map(({ icon, title, text, skills }) => (
+            <li class="card">
+              <span class="tile"><Icon name={icon} /></span>
+              <h3>{title}</h3>
+              <p class="soft">{text}</p>
+              <ul class="chips">{skills.map((skill) => <Chip>{skill}</Chip>)}</ul>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="why-nullpointer">
+    <div class="wrap name">
+      <div>
+        <h2 class="section-title">Why “NullPointer”?</h2>
+        <div class="text">{nullPointer.text.map((paragraph) => <p>{paragraph}</p>)}</div>
+      </div>
+      <figure>
+        <div class="bar"><i></i><i></i><i></i><span>abhi.c</span></div>
+        <pre tabindex="0" aria-label="Short C program"><code>{nullPointer.code.map(([code, comment]) => <><span>{code}</span><em>{comment}</em>{'\n'}</>)}</code></pre>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section-title">Find me here</h2>
+      <SocialLinks />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .profile {
+    display: grid;
+    justify-items: center;
+    gap: 2rem;
+    padding-block: 2.5rem 3rem;
+    text-align: center;
+  }
+
+  .who {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+  }
+
+  .role {
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .text {
+    display: grid;
+    gap: 1rem;
+    max-width: 45rem;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .work .card {
+    gap: 0.5rem;
+    padding: 1.5rem;
+  }
+
+  .work h3 {
+    margin-top: 0.5rem;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 500;
+  }
+
+  .work .chips {
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  .tile {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    background: var(--tint);
+    border-radius: 1rem;
+    color: var(--accent);
+  }
+
+  .name {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .name > * {
+    min-width: 0;
+  }
+
+  .name .section-title {
+    margin-bottom: 1.5rem;
+  }
+
+  /* The code window is dark in both themes */
+  figure {
+    overflow: hidden;
+    background: #14172b;
+    border: 1px solid #2f3560;
+    border-radius: 1.5rem;
+    color: #e8eaed;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #2f3560;
+    color: #bdc1c6;
+    font: 0.875rem/1 var(--font-code);
+  }
+
+  .bar i {
+    width: 0.75rem;
+    height: 0.75rem;
+    background: #4b538c;
+    border-radius: 50%;
+  }
+
+  .bar span {
+    margin-left: 0.5rem;
+  }
+
+  pre {
+    margin: 0;
+    padding: 1.5rem;
+    overflow-x: auto;
+    font: 0.9375rem/1.9 var(--font-code);
+  }
+
+  pre:focus-visible {
+    outline-color: #bac3ff;
+    outline-offset: -4px;
+  }
+
+  em {
+    color: #8ee9d9;
+    font-style: normal;
+  }
+
+  @media (min-width: 600px) {
+    .profile {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      justify-items: start;
+      gap: 3rem;
+      padding-block: 3.5rem;
+      text-align: left;
+    }
+
+    .who {
+      justify-items: start;
+    }
+
+    .who .actions {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .how {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem;
+      max-width: none;
+    }
+
+    .work {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .name {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: 4rem;
+    }
+  }
+</style>

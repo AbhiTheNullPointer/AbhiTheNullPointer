@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** h2 directly below the page title, h3 below a section title */
+  heading?: 'h2' | 'h3';
+}
+const { project, heading: Heading = 'h2' } = Astro.props;
+const { name, text, language, licence, repo } = project.data;
+---
+
+<article class="card project">
+  <p class="label">{language} · {licence} licence</p>
+  <Heading class="card-title"><a class="card-link" href={repo}>{name}</a></Heading>
+  <p class="soft">{text}</p>
+  <p class="go"><Icon name="github" size={20} /> View on GitHub</p>
+</article>
+
+<style>
+  .project {
+    gap: 0.5rem;
+    padding: 1.5rem;
+  }
+
+  .go {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+</style>

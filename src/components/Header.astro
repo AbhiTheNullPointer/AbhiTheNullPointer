@@ -1,0 +1,269 @@
+---
+import { nav, site } from '../config/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+
+const path = Astro.url.pathname;
+const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+---
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/"><Logo /><span>{site.name}</span></a>
+
+    <nav class="links" aria-label="Main">
+      {nav.map(({ href, label }) => <a href={href} aria-current={current(href)}>{label}</a>)}
+    </nav>
+
+    <div class="tools">
+      <button class="icon-button js-only" type="button" data-theme-button aria-label="Switch between light and dark">
+        <Icon name="moon" class="to-dark" />
+        <Icon name="sun" class="to-light" />
+      </button>
+      <a class="btn btn--outlined github" href={site.github}><Icon name="github" size={20} /> GitHub</a>
+      <button class="icon-button js-only menu-button" type="button" data-menu-open aria-haspopup="dialog" aria-label="Open menu">
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu" data-menu aria-label="Menu">
+  <div class="wrap bar">
+    <a class="brand" href="/"><Logo /><span>{site.name}</span></a>
+    <form method="dialog"><button class="icon-button" aria-label="Close menu"><Icon name="close" /></button></form>
+  </div>
+  <nav class="wrap" aria-label="Main">
+    {
+      [...nav, { href: '/contact/', label: 'Contact' }].map(({ href, label }) => (
+        <a href={href} aria-current={current(href)}>{label}</a>
+      ))
+    }
+    <a href={site.github}>GitHub <Icon name="external" size={20} /></a>
+  </nav>
+</dialog>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* The line appears once the page is scrolled, where the browser can do that without a script */
+  @supports (animation-timeline: scroll()) {
+    header {
+      border-bottom-color: transparent;
+      animation: line linear both;
+      animation-timeline: scroll();
+      animation-range: 0 24px;
+    }
+
+    @keyframes line {
+      to {
+        border-bottom-color: var(--border);
+      }
+    }
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    height: var(--header);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 3rem;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .brand :global(svg) {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    margin-right: -0.75rem;
+  }
+
+  .icon-button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .icon-button:focus-visible {
+    outline-offset: -3px;
+    border-radius: 50%;
+  }
+
+  .icon-button:hover {
+    background: var(--tint);
+  }
+
+  :global(html:not(.js)) .js-only {
+    display: none;
+  }
+
+  /* Shows what the button leads to */
+  :global(.to-light) {
+    display: none;
+  }
+
+  :global([data-theme='dark'] .to-light) {
+    display: block;
+  }
+
+  :global([data-theme='dark'] .to-dark) {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme='light']) .to-light) {
+      display: block;
+    }
+
+    :global(html:not([data-theme='light']) .to-dark) {
+      display: none;
+    }
+  }
+
+  .links,
+  .github {
+    display: none;
+  }
+
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    border: 0;
+    color: var(--text);
+  }
+
+  .menu form {
+    margin-right: -0.75rem;
+  }
+
+  .menu nav {
+    display: grid;
+    padding-block: 1rem;
+  }
+
+  .menu nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  a[aria-current] {
+    color: var(--accent) !important;
+  }
+
+  @media (min-width: 840px) {
+    .bar {
+      gap: 2rem;
+    }
+
+    .brand {
+      font-size: 1.125rem;
+    }
+
+    .links {
+      display: flex;
+      flex: 1;
+      gap: 0.25rem;
+    }
+
+    .links a {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 3rem;
+      padding-inline: 1rem;
+      color: var(--text);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .links a:hover {
+      color: var(--accent);
+    }
+
+    .links a[aria-current]::after {
+      content: '';
+      position: absolute;
+      inset: auto 1rem 0.375rem;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .tools {
+      gap: 0.5rem;
+      margin-right: 0;
+    }
+
+    .github {
+      display: inline-flex;
+      padding-inline: 1.25rem;
+    }
+
+    .menu-button {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+  document.querySelector('[data-theme-button]')?.addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try {
+      localStorage.setItem('theme', root.dataset.theme);
+    } catch {
+      // Storage is blocked: the choice then lasts until the page is left.
+    }
+  });
+
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu?.showModal());
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) menu.close();
+  });
+  matchMedia('(min-width: 840px)').addEventListener('change', (event) => {
+    if (event.matches) menu?.close();
+  });
+</script>
