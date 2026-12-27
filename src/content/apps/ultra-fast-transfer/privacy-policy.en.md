@@ -2,7 +2,7 @@
 app: Ultra Fast Transfer
 title: Privacy Policy
 lang: en
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 ## Summary
@@ -28,6 +28,10 @@ Settings, transfer history (file names, sizes, times and the other device's loca
 ## Permissions
 
 Camera: only to scan QR codes; pictures are not saved. Network and Wi-Fi: to connect devices. Notifications and foreground service: to show and continue transfers. Storage (Android 9 and older): to save received files.
+
+## App updates
+
+When you open the app, it asks Google Play whether a newer version is available. Google Play receives the app version for this.
 
 ## Links
 
